@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TamilAakkam</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Boxicons for Modern Vector Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Decor (Glow effects) -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="bx bx-scan logo-icon"></i>
+                <h1>Tamil<span>Aakkam</span></h1>
+            </div>
+            <p class="subtitle">Transform images into editable text instantly using powerful Tesseract OCR technology.</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            
+            <!-- Left Panel: Upload and Preview -->
+            <section class="workspace-card" id="uploadCard">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="bx bx-image-add icon-accent"></i>
+                        <h2>Upload Image</h2>
+                    </div>
+                    <span class="badge">Supports JPG, PNG</span>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Drag & Drop Zone -->
+                    <div class="upload-zone" id="dropZone">
+                        <input type="file" id="imageInput" accept=".png, .jpg, .jpeg" hidden>
+                        <div class="upload-prompt" id="uploadPrompt">
+                            <i class="bx bx-cloud-upload upload-icon"></i>
+                            <h3>Drag & drop your image here</h3>
+                            <p>or <span class="browse-btn">browse files</span></p>
+                            <span class="file-size-info">Max file size: 10 MB</span>
+                        </div>
+                        
+                        <!-- Real-time Image Preview -->
+                        <div class="preview-container hidden" id="previewContainer">
+                            <img src="" alt="Image Preview" id="imagePreview">
+                            <div class="scanner-laser hidden" id="scannerLaser"></div>
+                        </div>
+                    </div>
+
+                    <!-- File Details (Dynamic) -->
+                    <div class="file-details hidden" id="fileDetails">
+                        <div class="file-info">
+                            <i class="bx bx-file file-icon"></i>
+                            <div>
+                                <p class="file-name" id="fileName">image.jpg</p>
+                                <p class="file-size" id="fileSize">0 KB</p>
+                            </div>
+                        </div>
+                        <button class="btn-icon-danger" id="removeBtn" title="Remove image">
+                            <i class="bx bx-trash"></i>
+                        </button>
+                    </div>
+
+                    <!-- Processing Mode Options -->
+                    <div class="options-container">
+                        <label class="options-label">Processing Mode</label>
+                        <div class="radio-cards">
+                            <label class="radio-card active" id="modeStandardCard">
+                                <input type="radio" name="ocrMode" value="standard" checked>
+                                <div class="radio-card-content">
+                                    <div class="radio-header">
+                                        <i class="bx bx-text icon-mode"></i>
+                                        <span class="mode-title">Standard OCR</span>
+                                    </div>
+                                    <span class="mode-desc">Extract English/Latin text directly</span>
+                                </div>
+                            </label>
+                            <label class="radio-card" id="modeTanglishCard">
+                                <input type="radio" name="ocrMode" value="tanglish">
+                                <div class="radio-card-content">
+                                    <div class="radio-header">
+                                        <i class="bx bx-globe-alt icon-mode"></i>
+                                        <span class="mode-title">Tanglish to Tamil</span>
+                                    </div>
+                                    <span class="mode-desc">Convert Romanized words to Tamil script</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button class="btn-primary" id="extractBtn" disabled>
+                        <span>Extract Text</span>
+                        <i class="bx bx-right-arrow-alt"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Extracted Output -->
+            <section class="workspace-card" id="outputCard">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="bx bx-file-find icon-accent"></i>
+                        <h2>Extracted Text</h2>
+                    </div>
+                    <div class="output-stats hidden" id="outputStats">
+                        <span id="charCount">0 chars</span>
+                        <span class="dot-separator">•</span>
+                        <span id="wordCount">0 words</span>
+                    </div>
+                </div>
+
+                <div class="card-body output-body">
+                    <!-- Editable Textarea -->
+                    <div class="textarea-wrapper">
+                        <textarea id="extractedText" placeholder="Extracted text will appear here. Edit as needed..." readonly></textarea>
+                        
+                        <!-- Empty State Placeholder -->
+                        <div class="empty-state" id="emptyState">
+                            <i class="bx bx-terminal empty-icon"></i>
+                            <p>No text extracted yet</p>
+                            <span>Upload an image and run OCR to see the output.</span>
+                        </div>
+                    </div>
+
+                    <!-- Output Actions -->
+                    <div class="output-actions">
+                        <button class="btn-secondary" id="copyBtn" disabled>
+                            <i class="bx bx-copy"></i>
+                            <span>Copy Text</span>
+                        </button>
+                        <button class="btn-secondary btn-translit" id="transliterateBtn" disabled>
+                            <i class="bx bx-transfer-alt"></i>
+                            <span>Transliterate to Tamil</span>
+                        </button>
+                        <button class="btn-secondary" id="clearBtn" disabled>
+                            <i class="bx bx-eraser"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>Powered by Python Flask & Tesseract OCR engine • Modern Glassmorphic Design</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Script File -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
